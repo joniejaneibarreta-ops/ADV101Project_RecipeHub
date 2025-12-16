@@ -1,0 +1,97 @@
+DROP DATABASE IF EXISTS recipeapp;
+CREATE DATABASE recipeapp;
+USE recipeapp;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_email (email),
+    INDEX idx_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE recipes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    category_id INT NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    instructions TEXT NOT NULL,
+    prep_time INT COMMENT 'Preparation time in minutes',
+    cook_time INT COMMENT 'Cooking time in minutes',
+    servings INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT,
+    INDEX idx_user_id (user_id),
+    INDEX idx_category_id (category_id),
+    INDEX idx_title (title)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ingredients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE recipe_ingredients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    recipe_id INT NOT NULL,
+    ingredient_id INT NOT NULL,
+    quantity VARCHAR(50) NOT NULL COMMENT 'e.g., 2, 1/2, 3.5',
+    unit VARCHAR(50) COMMENT 'e.g., cups, tablespoons, grams',
+    FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
+    FOREIGN KEY (ingredient_id) REFERENCES ingredients(id) ON DELETE RESTRICT,
+    INDEX idx_recipe_id (recipe_id),
+    INDEX idx_ingredient_id (ingredient_id),
+    UNIQUE KEY unique_recipe_ingredient (recipe_id, ingredient_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE recipe_images (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    recipe_id INT NOT NULL,
+    image_data MEDIUMBLOB NOT NULL COMMENT 'Stores image as binary data',
+    image_type VARCHAR(50) NOT NULL COMMENT 'MIME type: image/jpeg, image/png, etc.',
+    is_primary BOOLEAN DEFAULT FALSE COMMENT 'Primary/featured image for the recipe',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE,
+    INDEX idx_recipe_id (recipe_id),
+    INDEX idx_is_primary (is_primary)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO categories (name, description) VALUES
+('Breakfast', 'Morning meals and brunch recipes'),
+('Lunch', 'Midday meals and light dishes'),
+('Dinner', 'Evening meals and main courses'),
+('Desserts', 'Sweet treats and desserts'),
+('Appetizers', 'Starters and small bites'),
+('Beverages', 'Drinks and cocktails'),
+('Salads', 'Fresh salads and healthy bowls'),
+('Soups', 'Warm soups and stews'),
+('Snacks', 'Quick snacks and finger foods'),
+('Vegetarian', 'Plant-based recipes'),
+('Vegan', 'Dairy-free and egg-free recipes'),
+('Gluten-Free', 'Gluten-free recipes');
+
+INSERT INTO ingredients (name) VALUES
+('Salt'), ('Pepper'), ('Olive Oil'), ('Butter'), ('Garlic'),
+('Onion'), ('Tomato'), ('Chicken'), ('Beef'), ('Pork'),
+('Rice'), ('Pasta'), ('Flour'), ('Sugar'), ('Eggs'),
+('Milk'), ('Cheese'), ('Lemon'), ('Basil'), ('Oregano');
+
+SELECT 'Database initialized successfully!' AS status;
+SELECT COUNT(*) AS total_categories FROM categories;
+SELECT COUNT(*) AS total_ingredients FROM ingredients;
